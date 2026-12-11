@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store/store'
 import { fetchDailyBrief, fetchHitokoto } from '../services/hot'
+import { ALL_DIRECTORY_SITES, FEATURED_SITES } from '../data/directory'
 import type { DailyBrief, Hitokoto } from '../services/hot'
 import type { View } from '../types'
 import { HotList } from './HotList'
@@ -56,7 +57,9 @@ export function HomeView({ onSiteSearch, onEditProfile, onNavigate }: Props) {
               {greeting}
               {data.profile.name ? '，' + data.profile.name : ''}
             </h1>
-            <p className='home-bio'>{data.profile.bio}</p>
+            <p className='home-bio'>
+              {data.profile.bio || '还没有写简介，点「编辑资料」写一句话让别人认识你。'}
+            </p>
             <div className='home-links'>
               {data.profile.links
                 .filter((link) => link.label || link.url)
@@ -83,7 +86,7 @@ export function HomeView({ onSiteSearch, onEditProfile, onNavigate }: Props) {
         <div className='home-stats'>
           <span><b>{data.bookmarks.length}</b> 书签</span>
           <span><b>{data.categories.length}</b> 分类</span>
-          <span><b>{data.tools.length}</b> 快捷入口</span>
+          <span><b>{ALL_DIRECTORY_SITES.length}</b> 精选站点</span>
           <span><b>{data.projects.length}</b> 项目</span>
           <span><b>{data.notes.length}</b> 便签</span>
           <button className='home-stat-link' onClick={() => onNavigate({ kind: 'toolbox' })}>
@@ -103,23 +106,23 @@ export function HomeView({ onSiteSearch, onEditProfile, onNavigate }: Props) {
 
         <section className='home-card'>
           <header className='home-card-head'>
-            <h2>快捷入口</h2>
-            <button className='home-card-link' onClick={() => onNavigate({ kind: 'tools' })}>
-              管理
+            <h2>精选网站</h2>
+            <button className='home-card-link' onClick={() => onNavigate({ kind: 'directory' })}>
+              全部 {ALL_DIRECTORY_SITES.length}
             </button>
           </header>
           <div className='home-tiles'>
-            {data.tools.slice(0, 10).map((tool) => (
+            {FEATURED_SITES.slice(0, 9).map((site) => (
               <a
-                key={tool.id}
+                key={site.url}
                 className='home-tile'
-                href={tool.url}
+                href={site.url}
                 target='_blank'
                 rel='noreferrer noopener'
-                title={tool.description || tool.url}
+                title={site.desc}
               >
-                <span className='home-tile-mark'>{tool.name.slice(0, 1)}</span>
-                <span className='home-tile-name'>{tool.name}</span>
+                <span className='home-tile-mark'>{site.name.slice(0, 1)}</span>
+                <span className='home-tile-name'>{site.name}</span>
               </a>
             ))}
           </div>

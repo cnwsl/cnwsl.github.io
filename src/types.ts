@@ -31,12 +31,6 @@ export type Bookmark = {
   createdAt: number
 }
 
-export type QuickTool = {
-  id: string
-  name: string
-  url: string
-  description: string
-}
 
 export type ProjectStatus = '进行中' | '已完成' | '规划中'
 
@@ -60,7 +54,7 @@ export type ViewKind =
   | 'home'
   | 'bookmarks'
   | 'favorites'
-  | 'tools'
+  | 'directory'
   | 'toolbox'
   | 'projects'
   | 'notes'
@@ -77,7 +71,6 @@ export type AppData = {
   profile: Profile
   categories: Category[]
   bookmarks: Bookmark[]
-  tools: QuickTool[]
   projects: Project[]
   notes: Note[]
 }

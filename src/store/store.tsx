@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createSeedData, UNCATEGORIZED_ID } from '../data/seed'
-import type { AppData, Bookmark, Note, Profile, ProfileLink, Project, QuickTool, ThemeMode } from '../types'
+import type { AppData, Bookmark, Note, Profile, ProfileLink, Project, ThemeMode } from '../types'
 
 const STORAGE_KEY = 'webside:v1'
 
@@ -60,13 +60,12 @@ export function normalizeData(input: AppData): AppData {
     list.forEach((b, index) => orders.set(b.id, index))
   }
   return {
-    version: 1,
+    version: 2,
     siteName: input.siteName ?? 'Webside',
     theme: input.theme ?? 'auto',
     profile: normalizeProfile(input.profile),
     categories,
     bookmarks: bookmarks.map((b) => ({ ...b, order: orders.get(b.id) ?? 0 })),
-    tools: input.tools ?? [],
     projects: input.projects ?? [],
     notes: input.notes ?? [],
   }
@@ -88,7 +87,19 @@ function loadData(): AppData {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as AppData
-      if (parsed && Array.isArray(parsed.bookmarks)) return normalizeData(parsed)
+      if (parsed && Array.isArray(parsed.bookmarks)) {
+        if ((parsed.version ?? 1) < 2) {
+          return normalizeData({
+            ...parsed,
+            version: 2,
+            bookmarks: [],
+            projects: [],
+            notes: [],
+            profile: { name: '', bio: '', emoji: '🌐', links: [] },
+          })
+        }
+        return normalizeData(parsed)
+      }
     }
   } catch (err) {
     console.warn('读取本地数据失败，回退到示例数据', err)
@@ -117,9 +128,6 @@ export type StoreValue = {
   deleteBookmark: (id: string) => void
   toggleFavorite: (id: string) => void
   moveBookmark: (id: string, dir: -1 | 1) => void
-  addTool: (tool: Omit<QuickTool, 'id'>) => void
-  updateTool: (id: string, patch: Partial<QuickTool>) => void
-  deleteTool: (id: string) => void
   addProject: (project: Omit<Project, 'id'>) => void
   updateProject: (id: string, patch: Partial<Project>) => void
   deleteProject: (id: string) => void
@@ -132,7 +140,7 @@ export type StoreValue = {
   addProfileLink: () => void
   updateProfileLink: (id: string, patch: Partial<ProfileLink>) => void
   deleteProfileLink: (id: string) => void
-  resetToSeed: () => void
+  clearAll: () => void
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -227,14 +235,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             }),
           }
         }),
-      addTool: (tool) =>
-        update((prev) => ({ ...prev, tools: [...prev.tools, { ...tool, id: uid('tool') }] })),
-      updateTool: (id, patch) =>
-        update((prev) => ({
-          ...prev,
-          tools: prev.tools.map((t) => (t.id === id ? { ...t, ...patch } : t)),
-        })),
-      deleteTool: (id) => update((prev) => ({ ...prev, tools: prev.tools.filter((t) => t.id !== id) })),
       addProject: (project) =>
         update((prev) => ({ ...prev, projects: [{ ...project, id: uid('proj') }, ...prev.projects] })),
       updateProject: (id, patch) =>
@@ -268,7 +268,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           profile: normalizeProfile(parsed.profile),
           categories: (parsed.categories ?? []) as AppData['categories'],
           bookmarks: parsed.bookmarks,
-          tools: parsed.tools ?? [],
           projects: parsed.projects ?? [],
           notes: parsed.notes ?? [],
         })
@@ -332,7 +331,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             links: prev.profile.links.filter((l) => l.id !== id),
           },
         })),
-      resetToSeed: () => setData(normalizeData(createSeedData())),
+      clearAll: () =>
+        update((prev) => ({
+          ...prev,
+          bookmarks: [],
+          projects: [],
+          notes: [],
+        })),
     }
   }, [data, update])
 

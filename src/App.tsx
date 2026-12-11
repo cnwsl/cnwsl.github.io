@@ -10,8 +10,9 @@ import { ProjectsView } from './components/ProjectsView'
 import { SearchPalette } from './components/SearchPalette'
 import { Sidebar } from './components/Sidebar'
 import { ToolboxView } from './components/toolbox/ToolboxView'
-import { ToolsView } from './components/ToolsView'
+import { DirectoryView } from './components/DirectoryView'
 import { Topbar } from './components/Topbar'
+import { ALL_DIRECTORY_SITES, DIRECTORY } from './data/directory'
 
 type BookmarkPayload = {
   title: string
@@ -23,7 +24,7 @@ type BookmarkPayload = {
 }
 
 export default function App() {
-  const { data, setTheme, addBookmark, updateBookmark, importBackup, importBrowserBookmarks, resetToSeed } = useStore()
+  const { data, setTheme, addBookmark, updateBookmark, importBackup, importBrowserBookmarks, clearAll } = useStore()
   const [view, setView] = useState<View>({ kind: 'home' })
   const [editorOpen, setEditorOpen] = useState(false)
   const [editing, setEditing] = useState<Bookmark | null>(null)
@@ -79,8 +80,8 @@ export default function App() {
       ? '首页'
       : view.kind === 'favorites'
         ? '我的收藏'
-        : view.kind === 'tools'
-          ? '常用工具'
+        : view.kind === 'directory'
+          ? '网站聚合'
           : view.kind === 'toolbox'
             ? '工具箱'
             : view.kind === 'projects'
@@ -92,8 +93,8 @@ export default function App() {
   const subtitle =
     view.kind === 'home'
       ? '收藏 · 工具 · 热搜，打开就能用'
-      : view.kind === 'tools'
-        ? data.tools.length + ' 个快捷入口'
+      : view.kind === 'directory'
+        ? ALL_DIRECTORY_SITES.length + ' 个站点 · ' + DIRECTORY.length + ' 个分类'
         : view.kind === 'toolbox'
           ? 'JSON、时间戳、Base64 等本地小工具'
           : view.kind === 'projects'
@@ -159,10 +160,10 @@ export default function App() {
     showToast(count ? '已导入 ' + count + ' 个书签' : '没有从这个文件解析出书签')
   }
 
-  const handleReset = () => {
-    if (!window.confirm('恢复为示例数据？当前所有内容都会被覆盖。')) return
-    resetToSeed()
-    showToast('已恢复示例数据')
+  const handleClear = () => {
+    if (!window.confirm('清空全部个人数据？书签、项目和便签都会被删除，资料与站点目录不受影响。')) return
+    clearAll()
+    showToast('已清空个人数据')
   }
 
   const openSiteSearch = (query: string) => {
@@ -184,7 +185,7 @@ export default function App() {
         onExport={handleExport}
         onImportJson={handleImportJson}
         onImportBookmarks={handleImportBookmarks}
-        onReset={handleReset}
+        onClear={handleClear}
       />
 
       <div className='main'>
@@ -216,7 +217,7 @@ export default function App() {
               onEdit={openEdit}
             />
           ) : null}
-          {view.kind === 'tools' ? <ToolsView /> : null}
+          {view.kind === 'directory' ? <DirectoryView /> : null}
           {view.kind === 'toolbox' ? <ToolboxView key={'toolbox-' + toolboxVersion} /> : null}
           {view.kind === 'projects' ? <ProjectsView /> : null}
           {view.kind === 'notes' ? <NotesView focusNoteId={focusNoteId} /> : null}

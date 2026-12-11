@@ -55,17 +55,6 @@ export function SearchPalette({ open, initialQuery, onClose, onOpenUrl, onOpenNo
       })
     }
 
-    for (const t of data.tools.filter((t) => match(t.name, t.url, t.description))) {
-      out.push({
-        key: 'tool-' + t.id,
-        group: '工具',
-        title: t.name,
-        sub: hostOf(t.url) + (t.description ? ' · ' + t.description : ''),
-        mark: (t.name || '?').slice(0, 1),
-        seed: t.name,
-        action: () => onOpenUrl(t.url),
-      })
-    }
 
     for (const p of data.projects.filter((p) => match(p.name, p.description, p.tags.join(' ')))) {
       out.push({

@@ -144,7 +144,7 @@ export function BookmarkView({ items, categories, categoryId, onSelectCategory, 
       ) : (
         <div className='empty'>
           <div className='empty-icon'><Icon name='search' size={30} /></div>
-          <div className='empty-title'>没有匹配的书签</div>
+          <div className='empty-title'>{items.length ? '没有匹配的书签' : '还没有书签'}</div>
           <div className='empty-text'>
             {items.length
               ? '换个关键词或清除筛选条件试试。'

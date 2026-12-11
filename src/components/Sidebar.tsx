@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useStore } from '../store/store'
 import { UNCATEGORIZED_ID } from '../data/seed'
+import { ALL_DIRECTORY_SITES } from '../data/directory'
 import type { View } from '../types'
 import { Icon } from './Icon'
 
@@ -11,10 +12,10 @@ type Props = {
   onExport: () => void
   onImportJson: (file: File) => void
   onImportBookmarks: (file: File) => void
-  onReset: () => void
+  onClear: () => void
 }
 
-export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImportBookmarks, onReset }: Props) {
+export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImportBookmarks, onClear }: Props) {
   const { data, addCategory, renameCategory, deleteCategory, setSiteName } = useStore()
   const jsonInput = useRef<HTMLInputElement>(null)
   const htmlInput = useRef<HTMLInputElement>(null)
@@ -126,12 +127,12 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
       <nav className='nav-group'>
         <div className='nav-label'>板块</div>
         <button
-          className={'nav-item' + (isActive({ kind: 'tools' }) ? ' active' : '')}
-          onClick={() => onNavigate({ kind: 'tools' })}
+          className={'nav-item' + (isActive({ kind: 'directory' }) ? ' active' : '')}
+          onClick={() => onNavigate({ kind: 'directory' })}
         >
           <span className='nav-icon'><Icon name='grid' /></span>
-          <span className='nav-text'>常用工具</span>
-          <span className='nav-count'>{data.tools.length}</span>
+          <span className='nav-text'>网站聚合</span>
+          <span className='nav-count'>{ALL_DIRECTORY_SITES.length}</span>
         </button>
         <button
           className={'nav-item' + (isActive({ kind: 'toolbox' }) ? ' active' : '')}
@@ -168,8 +169,8 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
         <button className='side-btn' onClick={() => htmlInput.current?.click()}>
           <Icon name='folder' size={15} /> 导入浏览器书签
         </button>
-        <button className='side-btn danger' onClick={onReset}>
-          <Icon name='refresh' size={15} /> 恢复示例数据
+        <button className='side-btn danger' onClick={onClear}>
+          <Icon name='trash' size={15} /> 清空个人数据
         </button>
       </div>
 
