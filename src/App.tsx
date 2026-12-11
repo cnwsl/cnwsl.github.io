@@ -3,10 +3,13 @@ import { useStore } from './store/store'
 import type { Bookmark, ThemeMode, View } from './types'
 import { BookmarkEditor } from './components/BookmarkEditor'
 import { BookmarkView } from './components/BookmarkView'
+import { HomeView } from './components/HomeView'
 import { NotesView } from './components/NotesView'
+import { ProfileEditor } from './components/ProfileEditor'
 import { ProjectsView } from './components/ProjectsView'
 import { SearchPalette } from './components/SearchPalette'
 import { Sidebar } from './components/Sidebar'
+import { ToolboxView } from './components/toolbox/ToolboxView'
 import { ToolsView } from './components/ToolsView'
 import { Topbar } from './components/Topbar'
 
@@ -21,12 +24,15 @@ type BookmarkPayload = {
 
 export default function App() {
   const { data, setTheme, addBookmark, updateBookmark, importBackup, importBrowserBookmarks, resetToSeed } = useStore()
-  const [view, setView] = useState<View>({ kind: 'bookmarks' })
+  const [view, setView] = useState<View>({ kind: 'home' })
   const [editorOpen, setEditorOpen] = useState(false)
   const [editing, setEditing] = useState<Bookmark | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [paletteSeed, setPaletteSeed] = useState('')
+  const [profileOpen, setProfileOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [focusNoteId, setFocusNoteId] = useState<string | null>(null)
+  const [toolboxVersion, setToolboxVersion] = useState(0)
   const [toast, setToast] = useState('')
   const toastTimer = useRef<number>(0)
 
@@ -69,24 +75,32 @@ export default function App() {
   const category = data.categories.find((c) => c.id === view.categoryId)
 
   const heading =
-    view.kind === 'favorites'
-      ? '我的收藏'
-      : view.kind === 'tools'
-        ? '常用工具'
-        : view.kind === 'projects'
-          ? '作品与项目'
-          : view.kind === 'notes'
-            ? '备忘便签'
-            : category?.name ?? '全部书签'
+    view.kind === 'home'
+      ? '首页'
+      : view.kind === 'favorites'
+        ? '我的收藏'
+        : view.kind === 'tools'
+          ? '常用工具'
+          : view.kind === 'toolbox'
+            ? '工具箱'
+            : view.kind === 'projects'
+              ? '作品与项目'
+              : view.kind === 'notes'
+                ? '备忘便签'
+                : category?.name ?? '全部书签'
 
   const subtitle =
-    view.kind === 'tools'
-      ? data.tools.length + ' 个快捷入口'
-      : view.kind === 'projects'
-        ? data.projects.length + ' 个项目'
-        : view.kind === 'notes'
-          ? data.notes.length + ' 条便签'
-          : items.length + ' 个书签'
+    view.kind === 'home'
+      ? '收藏 · 工具 · 热搜，打开就能用'
+      : view.kind === 'tools'
+        ? data.tools.length + ' 个快捷入口'
+        : view.kind === 'toolbox'
+          ? 'JSON、时间戳、Base64 等本地小工具'
+          : view.kind === 'projects'
+            ? data.projects.length + ' 个项目'
+            : view.kind === 'notes'
+              ? data.notes.length + ' 条便签'
+              : items.length + ' 个书签'
 
   const cycleTheme = () => {
     const order: ThemeMode[] = ['auto', 'light', 'dark']
@@ -151,6 +165,11 @@ export default function App() {
     showToast('已恢复示例数据')
   }
 
+  const openSiteSearch = (query: string) => {
+    setPaletteSeed(query)
+    setPaletteOpen(true)
+  }
+
   return (
     <div className='app'>
       {sidebarOpen ? <div className='sidebar-backdrop' onClick={() => setSidebarOpen(false)} /> : null}
@@ -174,12 +193,19 @@ export default function App() {
           subtitle={subtitle}
           theme={data.theme}
           onToggleTheme={cycleTheme}
-          onOpenSearch={() => setPaletteOpen(true)}
+          onOpenSearch={() => openSiteSearch('')}
           onAddBookmark={openCreate}
           onOpenMenu={() => setSidebarOpen((v) => !v)}
         />
 
         <div className='content'>
+          {view.kind === 'home' ? (
+            <HomeView
+              onSiteSearch={openSiteSearch}
+              onEditProfile={() => setProfileOpen(true)}
+              onNavigate={(next) => setView(next)}
+            />
+          ) : null}
           {view.kind === 'bookmarks' || view.kind === 'favorites' ? (
             <BookmarkView
               items={items}
@@ -191,6 +217,7 @@ export default function App() {
             />
           ) : null}
           {view.kind === 'tools' ? <ToolsView /> : null}
+          {view.kind === 'toolbox' ? <ToolboxView key={'toolbox-' + toolboxVersion} /> : null}
           {view.kind === 'projects' ? <ProjectsView /> : null}
           {view.kind === 'notes' ? <NotesView focusNoteId={focusNoteId} /> : null}
         </div>
@@ -209,13 +236,25 @@ export default function App() {
         />
       ) : null}
 
+      {profileOpen ? <ProfileEditor onClose={() => setProfileOpen(false)} /> : null}
+
       <SearchPalette
         open={paletteOpen}
+        initialQuery={paletteSeed}
         onClose={() => setPaletteOpen(false)}
         onOpenUrl={(url) => window.open(url, '_blank', 'noopener')}
         onOpenNote={(id) => {
           setFocusNoteId(id)
           setView({ kind: 'notes' })
+        }}
+        onOpenToolbox={(toolId) => {
+          try {
+            localStorage.setItem('webside:toolbox:current', toolId)
+          } catch {
+            // 忽略存储异常
+          }
+          setToolboxVersion((v) => v + 1)
+          setView({ kind: 'toolbox' })
         }}
       />
 

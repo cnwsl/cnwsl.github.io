@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createSeedData, UNCATEGORIZED_ID } from '../data/seed'
-import type { AppData, Bookmark, Note, Project, QuickTool, ThemeMode } from '../types'
+import type { AppData, Bookmark, Note, Profile, ProfileLink, Project, QuickTool, ThemeMode } from '../types'
 
 const STORAGE_KEY = 'webside:v1'
 
@@ -63,11 +63,23 @@ export function normalizeData(input: AppData): AppData {
     version: 1,
     siteName: input.siteName ?? 'Webside',
     theme: input.theme ?? 'auto',
+    profile: normalizeProfile(input.profile),
     categories,
     bookmarks: bookmarks.map((b) => ({ ...b, order: orders.get(b.id) ?? 0 })),
     tools: input.tools ?? [],
     projects: input.projects ?? [],
     notes: input.notes ?? [],
+  }
+}
+
+function normalizeProfile(input?: Partial<Profile>): Profile {
+  const fallback = createSeedData().profile
+  if (!input) return fallback
+  return {
+    name: input.name ?? fallback.name,
+    bio: input.bio ?? fallback.bio,
+    emoji: input.emoji ?? fallback.emoji,
+    links: (input.links ?? []).map((l) => ({ ...l })),
   }
 }
 
@@ -116,6 +128,10 @@ export type StoreValue = {
   deleteNote: (id: string) => void
   importBackup: (raw: string) => void
   importBrowserBookmarks: (html: string) => number
+  setProfile: (patch: Partial<Profile>) => void
+  addProfileLink: () => void
+  updateProfileLink: (id: string, patch: Partial<ProfileLink>) => void
+  deleteProfileLink: (id: string) => void
   resetToSeed: () => void
 }
 
@@ -249,6 +265,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           version: 1,
           siteName: parsed.siteName ?? data.siteName,
           theme: parsed.theme ?? data.theme,
+          profile: normalizeProfile(parsed.profile),
           categories: (parsed.categories ?? []) as AppData['categories'],
           bookmarks: parsed.bookmarks,
           tools: parsed.tools ?? [],
@@ -289,6 +306,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })
         return parsed.length
       },
+      setProfile: (patch) =>
+        update((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } })),
+      addProfileLink: () =>
+        update((prev) => ({
+          ...prev,
+          profile: {
+            ...prev.profile,
+            links: [...prev.profile.links, { id: uid('link'), label: '', url: '' }],
+          },
+        })),
+      updateProfileLink: (id, patch) =>
+        update((prev) => ({
+          ...prev,
+          profile: {
+            ...prev.profile,
+            links: prev.profile.links.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+          },
+        })),
+      deleteProfileLink: (id) =>
+        update((prev) => ({
+          ...prev,
+          profile: {
+            ...prev.profile,
+            links: prev.profile.links.filter((l) => l.id !== id),
+          },
+        })),
       resetToSeed: () => setData(normalizeData(createSeedData())),
     }
   }, [data, update])

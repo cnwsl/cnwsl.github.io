@@ -1,6 +1,13 @@
-import type { AppData, Bookmark, Category, Note, Project, QuickTool } from '../types'
+import type { AppData, Bookmark, Category, Note, Profile, Project, QuickTool } from '../types'
 
 export const UNCATEGORIZED_ID = 'uncat'
+
+const PROFILE: Profile = {
+  name: '我的个人主页',
+  bio: '把常用站点、作品与灵感都收在这里，随时打开就能用。',
+  emoji: '🚀',
+  links: [{ id: 'link-github', label: 'GitHub', url: 'https://github.com/cnwsl' }],
+}
 
 const CATEGORIES: Category[] = [
   { id: 'dev', name: '开发工具', color: '#6366f1' },
@@ -104,7 +111,7 @@ const NOTES: Note[] = [
     id: 'note-welcome',
     title: '欢迎使用 Webside',
     content:
-      '这是你的个人主页与书签管理台。\n\n- 左侧切换分类、收藏与各个板块\n- 顶栏搜索框或 Ctrl/⌘ + K 打开全局搜索\n- 所有内容保存在浏览器本地，记得定期用「导出备份」保存 JSON\n\n开始使用前，先把站点名称改成你自己的。',
+      '这是你的个人主页与书签管理台。\n\n- 首页有大搜索框、热搜榜和常用入口\n- 工具箱里有 JSON、时间戳、Base64 等小工具\n- 左侧切换分类、收藏与各个板块\n- 顶栏搜索框或 Ctrl/⌘ + K 打开全局搜索\n- 所有内容保存在浏览器本地，记得定期用「导出备份」保存 JSON',
     updatedAt: Date.now(),
   },
   {
@@ -121,6 +128,7 @@ export function createSeedData(): AppData {
     version: 1,
     siteName: 'Webside',
     theme: 'auto',
+    profile: { ...PROFILE, links: PROFILE.links.map((l) => ({ ...l })) },
     categories: CATEGORIES.map((c) => ({ ...c })),
     bookmarks,
     tools: TOOLS.map((t) => ({ ...t })),

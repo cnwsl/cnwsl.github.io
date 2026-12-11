@@ -1,5 +1,18 @@
 export type ThemeMode = 'auto' | 'light' | 'dark'
 
+export type ProfileLink = {
+  id: string
+  label: string
+  url: string
+}
+
+export type Profile = {
+  name: string
+  bio: string
+  emoji: string
+  links: ProfileLink[]
+}
+
 export type Category = {
   id: string
   name: string
@@ -43,7 +56,14 @@ export type Note = {
   updatedAt: number
 }
 
-export type ViewKind = 'bookmarks' | 'favorites' | 'tools' | 'projects' | 'notes'
+export type ViewKind =
+  | 'home'
+  | 'bookmarks'
+  | 'favorites'
+  | 'tools'
+  | 'toolbox'
+  | 'projects'
+  | 'notes'
 
 export type View = {
   kind: ViewKind
@@ -54,6 +74,7 @@ export type AppData = {
   version: number
   siteName: string
   theme: ThemeMode
+  profile: Profile
   categories: Category[]
   bookmarks: Bookmark[]
   tools: QuickTool[]

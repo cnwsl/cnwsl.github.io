@@ -52,6 +52,17 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
       </div>
 
       <nav className='nav-group'>
+        <div className='nav-label'>开始</div>
+        <button
+          className={'nav-item' + (isActive({ kind: 'home' }) ? ' active' : '')}
+          onClick={() => onNavigate({ kind: 'home' })}
+        >
+          <span className='nav-icon'><Icon name='home' /></span>
+          <span className='nav-text'>首页</span>
+        </button>
+      </nav>
+
+      <nav className='nav-group'>
         <div className='nav-label'>书签</div>
         <button
           className={'nav-item' + (isActive({ kind: 'bookmarks' }) ? ' active' : '')}
@@ -121,6 +132,13 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
           <span className='nav-icon'><Icon name='grid' /></span>
           <span className='nav-text'>常用工具</span>
           <span className='nav-count'>{data.tools.length}</span>
+        </button>
+        <button
+          className={'nav-item' + (isActive({ kind: 'toolbox' }) ? ' active' : '')}
+          onClick={() => onNavigate({ kind: 'toolbox' })}
+        >
+          <span className='nav-icon'><Icon name='wrench' /></span>
+          <span className='nav-text'>工具箱</span>
         </button>
         <button
           className={'nav-item' + (isActive({ kind: 'projects' }) ? ' active' : '')}

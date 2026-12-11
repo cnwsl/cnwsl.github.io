@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { hostOf, tileColor, useStore } from '../store/store'
+import { TOOLBOX_TOOLS } from './toolbox/ToolboxView'
 import { Icon } from './Icon'
 
 type Hit = {
@@ -15,12 +16,14 @@ type Hit = {
 
 type Props = {
   open: boolean
+  initialQuery?: string
   onClose: () => void
   onOpenUrl: (url: string) => void
   onOpenNote: (noteId: string) => void
+  onOpenToolbox: (toolId: string) => void
 }
 
-export function SearchPalette({ open, onClose, onOpenUrl, onOpenNote }: Props) {
+export function SearchPalette({ open, initialQuery, onClose, onOpenUrl, onOpenNote, onOpenToolbox }: Props) {
   const { data } = useStore()
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
@@ -28,11 +31,11 @@ export function SearchPalette({ open, onClose, onOpenUrl, onOpenNote }: Props) {
 
   useEffect(() => {
     if (!open) return
-    setQuery('')
+    setQuery(initialQuery ?? '')
     setIndex(0)
     const timer = window.setTimeout(() => inputRef.current?.focus(), 20)
     return () => window.clearTimeout(timer)
-  }, [open])
+  }, [open, initialQuery])
 
   const hits = useMemo<Hit[]>(() => {
     const q = query.trim().toLowerCase()
@@ -78,6 +81,18 @@ export function SearchPalette({ open, onClose, onOpenUrl, onOpenNote }: Props) {
       })
     }
 
+    for (const tool of TOOLBOX_TOOLS.filter((t) => match(t.name, t.desc, t.id))) {
+      out.push({
+        key: 'tb-' + tool.id,
+        group: '工具箱',
+        title: tool.name,
+        sub: tool.desc,
+        mark: tool.name.slice(0, 1),
+        seed: tool.name,
+        action: () => onOpenToolbox(tool.id),
+      })
+    }
+
     for (const n of data.notes.filter((n) => match(n.title, n.content))) {
       out.push({
         key: 'note-' + n.id,
@@ -91,7 +106,7 @@ export function SearchPalette({ open, onClose, onOpenUrl, onOpenNote }: Props) {
     }
 
     return out
-  }, [query, data, onOpenUrl, onOpenNote])
+  }, [query, data, onOpenUrl, onOpenNote, onOpenToolbox])
 
   if (!open) return null
 
