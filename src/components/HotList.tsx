@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { fetchHot, HOT_SOURCES } from '../services/hot'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { fetchHot, HOT_SOURCES, prefetchHotSources } from '../services/hot'
 import type { HotItem } from '../services/hot'
 import { Icon } from './Icon'
 
@@ -8,24 +8,34 @@ type Props = { limit?: number }
 export function HotList({ limit = 15 }: Props) {
   const [sourceId, setSourceId] = useState(HOT_SOURCES[0].id)
   const [items, setItems] = useState<HotItem[]>([])
+  // 已加载数据的来源，切换时立刻隐藏上一份榜单，避免看到错位的内容
+  const [loadedSource, setLoadedSource] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatedAt, setUpdatedAt] = useState(0)
   const [fromCache, setFromCache] = useState(false)
+  const requestId = useRef(0)
+  const prefetched = useRef(false)
 
   const load = useCallback(
     async (force: boolean) => {
+      const id = requestId.current + 1
+      requestId.current = id
+      const target = sourceId
       setLoading(true)
       setError('')
       try {
-        const result = await fetchHot(sourceId, force)
+        const result = await fetchHot(target, force)
+        if (id !== requestId.current) return
         setItems(result.items)
+        setLoadedSource(target)
         setUpdatedAt(result.updatedAt)
         setFromCache(result.fromCache)
       } catch (err) {
+        if (id !== requestId.current) return
         setError(err instanceof Error ? err.message : '获取失败')
       } finally {
-        setLoading(false)
+        if (id === requestId.current) setLoading(false)
       }
     },
     [sourceId],
@@ -35,7 +45,14 @@ export function HotList({ limit = 15 }: Props) {
     void load(false)
   }, [load])
 
-  const visible = items.slice(0, limit)
+  // 首次拿到数据后后台预取其它榜单，切换标签时直接命中缓存
+  useEffect(() => {
+    if (prefetched.current || !items.length) return
+    prefetched.current = true
+    void prefetchHotSources(sourceId)
+  }, [items.length, sourceId])
+
+  const visible = loadedSource === sourceId ? items.slice(0, limit) : []
 
   return (
     <div className='hotlist'>
@@ -51,16 +68,21 @@ export function HotList({ limit = 15 }: Props) {
             </button>
           ))}
         </div>
-        <button className='icon-btn small' onClick={() => void load(true)} title='刷新'>
+        <button
+          className={'icon-btn small' + (loading ? ' spinning' : '')}
+          onClick={() => void load(true)}
+          title='刷新当前榜单'
+          aria-label='刷新当前榜单'
+        >
           <Icon name='refresh' size={14} />
         </button>
       </div>
 
-      {loading && !items.length ? (
+      {loading && !visible.length ? (
         <div className='hotlist-state'>正在加载榜单…</div>
       ) : null}
 
-      {error && !items.length ? (
+      {error && !visible.length ? (
         <div className='hotlist-state error'>
           {error}，稍后再试
         </div>
@@ -84,6 +106,10 @@ export function HotList({ limit = 15 }: Props) {
             </li>
           ))}
         </ol>
+      ) : null}
+
+      {error && visible.length ? (
+        <div className='hotlist-state error'>{error}</div>
       ) : null}
 
       {updatedAt ? (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/store'
 import type { Bookmark, ThemeMode, View } from './types'
 import { BookmarkEditor } from './components/BookmarkEditor'
@@ -14,6 +14,7 @@ import { DirectoryView } from './components/DirectoryView'
 import { Topbar } from './components/Topbar'
 import { ALL_DIRECTORY_SITES, DIRECTORY } from './data/directory'
 import { descendantCategoryIds } from './utils/group'
+import { hashToView, viewToHash } from './utils/route'
 
 type BookmarkPayload = {
   title: string
@@ -26,7 +27,13 @@ type BookmarkPayload = {
 
 export default function App() {
   const { data, setTheme, addBookmark, updateBookmark, importBackup, importBrowserBookmarks, clearAll } = useStore()
-  const [view, setView] = useState<View>({ kind: 'home' })
+  // 当前视图写进地址栏 hash，刷新或分享链接都能回到同一个页面
+  const [view, setViewState] = useState<View>(() => hashToView(window.location.hash) ?? { kind: 'home' })
+  const setView = useCallback((next: View) => {
+    setViewState(next)
+    const hash = viewToHash(next)
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
+  }, [])
   const [editorOpen, setEditorOpen] = useState(false)
   const [editing, setEditing] = useState<Bookmark | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -54,6 +61,23 @@ export default function App() {
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
   }, [data.theme])
+
+  // 浏览器前进/后退时同步视图
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = hashToView(window.location.hash)
+      if (next) setViewState(next)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  // 分组被删除后不要停留在空分组上
+  useEffect(() => {
+    if (view.kind === 'bookmarks' && view.categoryId && !data.categories.some((c) => c.id === view.categoryId)) {
+      setView({ kind: 'bookmarks' })
+    }
+  }, [view, data.categories])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

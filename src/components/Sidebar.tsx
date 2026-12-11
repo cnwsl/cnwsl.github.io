@@ -73,7 +73,7 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
       const isCollapsed = collapsed.has(node.category.id)
       return (
         <div key={node.category.id}>
-          <div className='nav-row' style={{ paddingLeft: node.depth * 13 }}>
+          <div className='nav-row' style={{ paddingLeft: node.depth * 12 }}>
             <button
               className='nav-toggle'
               onClick={() => toggleGroup(node.category.id)}
