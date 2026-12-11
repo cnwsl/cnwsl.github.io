@@ -77,7 +77,7 @@ export function DirectoryView() {
             >
               <div className='card-head'>
                 <div className='tile tile-icon'>
-                  <Favicon host={hostOf(site.url)} name={site.name} size={24} fill />
+                  <Favicon host={hostOf(site.url)} name={site.name} size={28} fill />
                 </div>
                 <div className='card-main'>
                   <div className='card-title'>{site.name}</div>

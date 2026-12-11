@@ -123,7 +123,7 @@ export function HomeView({ onSiteSearch, onEditProfile, onNavigate }: Props) {
                 title={site.desc}
               >
                 <span className='home-tile-mark icon-tile'>
-                  <Favicon host={hostOf(site.url)} name={site.name} size={20} fill />
+                  <Favicon host={hostOf(site.url)} name={site.name} size={24} fill />
                 </span>
                 <span className='home-tile-name'>{site.name}</span>
               </a>

@@ -28,7 +28,7 @@ export function BookmarkCard({
     <article className='card'>
       <div className='card-head'>
         <div className='tile tile-icon'>
-          <Favicon host={hostOf(bookmark.url)} name={bookmark.title} size={24} fill />
+          <Favicon host={hostOf(bookmark.url)} name={bookmark.title} size={28} fill />
         </div>
         <div className='card-main'>
           <a
