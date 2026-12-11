@@ -1,6 +1,6 @@
 import type { View } from '../types'
 
-const KINDS = ['home', 'bookmarks', 'favorites', 'directory', 'toolbox', 'projects', 'notes'] as const
+const KINDS = ['home', 'bookmarks', 'favorites', 'directory', 'toolbox', 'projects', 'notes', 'games'] as const
 
 /** 把当前视图编码成地址栏 hash，刷新后可以回到同一个页面 */
 export function viewToHash(view: View): string {

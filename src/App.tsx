@@ -11,6 +11,7 @@ import { SearchPalette } from './components/SearchPalette'
 import { Sidebar } from './components/Sidebar'
 import { ToolboxView } from './components/toolbox/ToolboxView'
 import { DirectoryView } from './components/DirectoryView'
+import { GamesView } from './components/games/GamesView'
 import { Topbar } from './components/Topbar'
 import { ALL_DIRECTORY_SITES, DIRECTORY } from './data/directory'
 import { descendantCategoryIds } from './utils/group'
@@ -115,7 +116,9 @@ export default function App() {
               ? '作品与项目'
               : view.kind === 'notes'
                 ? '备忘便签'
-                : category?.name ?? '全部书签'
+                : view.kind === 'games'
+                  ? '游戏中心'
+                  : category?.name ?? '全部书签'
 
   const subtitle =
     view.kind === 'home'
@@ -128,7 +131,9 @@ export default function App() {
             ? data.projects.length + ' 个项目'
             : view.kind === 'notes'
               ? data.notes.length + ' 条便签'
-              : items.length + ' 个书签'
+              : view.kind === 'games'
+                ? '打开就能玩的小游戏'
+                : items.length + ' 个书签'
 
   const cycleTheme = () => {
     const order: ThemeMode[] = ['auto', 'light', 'dark']
@@ -248,6 +253,7 @@ export default function App() {
           {view.kind === 'toolbox' ? <ToolboxView key={'toolbox-' + toolboxVersion} /> : null}
           {view.kind === 'projects' ? <ProjectsView /> : null}
           {view.kind === 'notes' ? <NotesView focusNoteId={focusNoteId} /> : null}
+          {view.kind === 'games' ? <GamesView /> : null}
         </div>
       </div>
 

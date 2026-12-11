@@ -204,6 +204,13 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
           <span className='nav-text'>备忘便签</span>
           <span className='nav-count'>{data.notes.length}</span>
         </button>
+        <button
+          className={'nav-item' + (isActive({ kind: 'games' }) ? ' active' : '')}
+          onClick={() => onNavigate({ kind: 'games' })}
+        >
+          <span className='nav-icon'><Icon name='game' /></span>
+          <span className='nav-text'>游戏中心</span>
+        </button>
       </nav>
 
       <div className='sidebar-foot'>

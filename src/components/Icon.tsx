@@ -28,6 +28,7 @@ const PATHS = {
   refresh: (<><path d='M20 12a8 8 0 1 1-2.3-5.7' /><path d='M20 4v5h-5' /></>),
   home: (<><path d='M4 11 12 4l8 7' /><path d='M6.5 9.6V20h11V9.6' /><path d='M10 20v-5h4v5' /></>),
   wrench: (<path d='M15.6 3.6a4.6 4.6 0 0 0-6 5.7L3.7 15.2a2 2 0 1 0 2.8 2.8l5.9-5.9a4.6 4.6 0 0 0 5.7-6l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z' />),
+  game: (<><rect x='2' y='7' width='20' height='11' rx='5' /><path d='M7 11.5v2.5M5.75 12.75h2.5' /><circle cx='16' cy='11.5' r='1' /><circle cx='18.5' cy='14' r='1' /></>),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

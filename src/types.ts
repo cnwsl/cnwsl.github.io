@@ -60,6 +60,7 @@ export type ViewKind =
   | 'toolbox'
   | 'projects'
   | 'notes'
+  | 'games'
 
 export type View = {
   kind: ViewKind
