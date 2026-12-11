@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { tileColor } from '../store/store'
+import { isPrivateHost } from '../utils/net'
 
 type Props = {
   host: string
@@ -26,16 +27,18 @@ export function Favicon({ host, name, size = 18, className, fill = false }: Prop
 
   const clean = (host ?? '').replace(/^www\./, '').trim().toLowerCase()
   const root = clean.includes('.') ? clean.split('.').slice(-2).join('.') : ''
+  // 内网地址不发起任何请求，否则浏览器会反复询问是否允许访问本地网络中的设备
+  const local = isPrivateHost(clean)
 
   const sources = useMemo(() => {
-    if (!clean) return []
+    if (!clean || local) return []
     const list = ['https://' + clean + '/favicon.ico']
     if (root && root !== clean) list.push('https://' + root + '/favicon.ico')
     list.push('https://icons.duckduckgo.com/ip3/' + clean + '.ico')
     if (root && root !== clean) list.push('https://icons.duckduckgo.com/ip3/' + root + '.ico')
     list.push('https://favicon.im/' + clean + '?larger=true')
     return list
-  }, [clean, root])
+  }, [clean, root, local])
 
   // 进入视口后才开始计时：懒加载的图标在未滚动到时不能判定为超时
   useEffect(() => {
@@ -102,6 +105,7 @@ export function Favicon({ host, name, size = 18, className, fill = false }: Prop
     <span
       className={'favicon-letter' + (fill ? ' fill' : '') + (className ? ' ' + className : '')}
       style={fill ? { background: tileColor(name) } : { background: tileColor(name), width: size, height: size, fontSize: Math.round(size * 0.52) }}
+      title={local ? '内网地址，不请求站点图标' : undefined}
       aria-hidden='true'
     >
       {name.slice(0, 1)}

@@ -1,4 +1,5 @@
 import { hostOf } from '../store/store'
+import { isPrivateHost } from '../utils/net'
 import { Favicon } from './Favicon'
 import type { Bookmark } from '../types'
 import { Icon } from './Icon'
@@ -41,7 +42,10 @@ export function BookmarkCard({
           >
             {bookmark.title}
           </a>
-          <div className='card-host'>{hostOf(bookmark.url) || bookmark.url}</div>
+          <div className='card-host'>
+            {hostOf(bookmark.url) || bookmark.url}
+            {isPrivateHost(hostOf(bookmark.url)) ? <span className='net-tag'>内网</span> : null}
+          </div>
         </div>
       </div>
       {bookmark.description ? <p className='card-desc'>{bookmark.description}</p> : null}

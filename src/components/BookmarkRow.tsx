@@ -1,4 +1,5 @@
 import { hostOf } from '../store/store'
+import { isPrivateHost } from '../utils/net'
 import { Favicon } from './Favicon'
 import type { Bookmark } from '../types'
 import { Icon } from './Icon'
@@ -37,7 +38,10 @@ export function BookmarkRow({
         </span>
         <span className='bm-row-text'>
           <span className='bm-row-title'>{bookmark.title}</span>
-          <span className='bm-row-host'>{hostOf(bookmark.url) || bookmark.url}</span>
+          <span className='bm-row-host'>
+            {hostOf(bookmark.url) || bookmark.url}
+            {isPrivateHost(hostOf(bookmark.url)) ? <span className='net-tag'>内网</span> : null}
+          </span>
         </span>
       </a>
       {bookmark.tags.length ? (
