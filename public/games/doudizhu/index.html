@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>欢乐斗地主 · 单机离线版</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1>🃏 欢乐斗地主</h1>
+      <p class="tagline">单机离线版 · 你与电脑甲、电脑乙三方对战</p>
+    </header>
+
+    <section class="hud" aria-label="对局信息">
+      <div class="stat">
+        <span class="stat-label">轮次</span>
+        <span class="stat-value" id="hud-round">1</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">地主</span>
+        <span class="stat-value" id="hud-landlord">待定</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">倍数</span>
+        <span class="stat-value" id="hud-multi">×1</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">上一手</span>
+        <span class="stat-value" id="hud-last">—</span>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="牌桌">
+      <article class="seat seat-left" id="seat-left" aria-label="电脑乙"></article>
+
+      <div class="center-panel">
+        <div class="box">
+          <span class="box-title">底牌</span>
+          <div class="bottom-cards" id="bottom-cards"></div>
+        </div>
+        <div class="box">
+          <span class="box-title">最近出牌</span>
+          <div class="last-play" id="last-play"></div>
+        </div>
+      </div>
+
+      <article class="seat seat-right" id="seat-right" aria-label="电脑甲"></article>
+    </section>
+
+    <section class="player-area" aria-label="你的手牌">
+      <div class="player-bar" id="player-bar"></div>
+      <div class="hand" id="hand"></div>
+    </section>
+
+    <p class="message" id="message">正在发牌…</p>
+
+    <footer class="controls">
+      <div class="control-group" id="bid-controls">
+        <button class="btn btn-primary" id="btn-bid" type="button">叫地主</button>
+        <button class="btn btn-ghost" id="btn-no-bid" type="button">不叫</button>
+      </div>
+      <div class="control-group" id="play-controls">
+        <button class="btn btn-primary" id="btn-play" type="button">出牌</button>
+        <button class="btn btn-secondary" id="btn-pass" type="button">不要</button>
+      </div>
+      <button class="btn btn-ghost" id="btn-restart" type="button">重开</button>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <h2 id="result-title">对局结束</h2>
+        <p class="result-desc" id="result-desc"></p>
+        <ul class="score-list" id="score-list"></ul>
+        <button class="btn btn-primary" id="btn-again" type="button">再来一局</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

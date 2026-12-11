@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 · 人机对战</title>
+  <link rel="shortcut icon" href="favicon.png" />
+  <link rel="stylesheet" href="./static/style/index.css" />
+  <style>
+    body { margin: 0; padding: 18px 12px; background: #101319; }
+    .game-wrap { max-width: 960px; margin: 0 auto; }
+    .mod-panel { margin-bottom: 14px; }
+    .mod-panel .hd h1 { margin: 0 0 12px; font-size: 20px; color: #e8eef7; }
+    .mod-panel .info p { color: #9aa7b8; }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <div class="mod-panel">
+      <div class="hd"><h1>五子棋 · 人机对战</h1></div>
+      <div class="inner">
+        <div class="bd">
+          <canvas id="canvas" width="960" height="640">你的浏览器不支持 Canvas，请更换现代浏览器。</canvas>
+        </div>
+      </div>
+      <div class="ft">
+        <div class="info">
+          <p>执黑棋者先行，先连成五子者获胜。</p>
+          <p>点击棋盘落子，右下角可重新开始。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="./dist/gobang.min.js"></script>
+</body>
+</html>

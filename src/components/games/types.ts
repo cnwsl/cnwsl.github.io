@@ -1,4 +1,4 @@
-export type GameCategory = '经典街机' | '益智挑战' | '休闲反应' | '棋类对弈' | '模拟经营'
+export type GameCategory = 'FC 怀旧' | '棋牌类' | '休闲益智' | '模拟经营'
 
 export type GameMeta = {
   id: string

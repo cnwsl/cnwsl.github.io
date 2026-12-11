@@ -1,6 +1,6 @@
 # Webside · 个人主页 + 站点聚合
 
-一个可以每天打开、也能分享给别人看的个人站点：内置 **422 个精选站点**的聚合导航、12 个纯前端小工具箱、**15 款开源小游戏**、实时热搜榜、大搜索框，外加你自己的书签、项目与便签。
+一个可以每天打开、也能分享给别人看的个人站点：内置 **422 个精选站点**的聚合导航、12 个纯前端小工具箱、**16 款按题材分组的小游戏**、实时热搜榜、大搜索框，外加你自己的书签、项目与便签。
 
 所有数据存在浏览器本地，无需后端与账号；站点目录与游戏本体随代码发布，所有访客都能看到同一份导航，打开即玩、无广告、无第三方追踪。
 
@@ -12,7 +12,7 @@
 | 网站聚合 | 422 个站点、18 个分类，支持分类筛选与全文搜索 |
 | 工具箱 | JSON 格式化、时间戳、Base64、URL 编解码、SHA 哈希、颜色转换、文本统计/清洗、密码生成、正则测试、Markdown 预览、随机选择等 12 个本地工具 |
 | 我的书签 | 树形分组、标签、收藏、排序、导入浏览器书签（保留文件夹层级） |
-| 游戏中心 | 15 款 GitHub 开源小游戏，直接打包进站点本体游玩，支持重新开始、全屏与新窗口打开，并标注作者与开源协议 |
+| 游戏中心 | 16 款中文可玩游戏，按 FC 怀旧 / 棋牌类 / 休闲益智 / 模拟经营分组，源码随站点打包，直接在站内打开玩，支持重新开始、全屏与新窗口打开，并标注作者与开源协议 |
 | 作品与项目 / 备忘便签 | 记录项目进展与随手笔记 |
 | 全局搜索 | `Ctrl/⌘ + K` 跨书签、工具箱、项目与便签检索 |
 
@@ -43,33 +43,62 @@ node scripts/check-urls.mjs
 
 ## 游戏中心
 
-游戏中心不自己实现游戏，而是收录 GitHub 上可直接运行的静态网页游戏：源码放在 `public/games/<游戏>/`，
+游戏中心按题材分成四组：**FC 怀旧 / 棋牌类 / 休闲益智 / 模拟经营**。
+除本站自研的斗地主外，其余均为 GitHub 上可直接运行的静态网页游戏：源码放在 `public/games/<游戏>/`，
 由游戏中心用 `iframe` 载入，游戏清单与来源标注在 `src/components/games/registry.ts`。
+所有游戏均为纯静态、可离线、无广告与无第三方追踪。
 
-| 游戏 | 类型 | 作者 | 协议 | 来源 |
+### FC 怀旧
+
+| 游戏 | 说明 | 作者 | 协议 | 来源 |
 | --- | --- | --- | --- | --- |
-| 太空侵略者 | 经典街机 | susam | MIT | [susam/invaders](https://github.com/susam/invaders) |
-| 俄罗斯方块 | 经典街机 | jakesgordon | MIT | [jakesgordon/javascript-tetris](https://github.com/jakesgordon/javascript-tetris) |
-| 极速方块 | 经典街机 | dionyziz | MIT | [dionyziz/canvas-tetris](https://github.com/dionyziz/canvas-tetris) |
-| 吃豆人 | 经典街机 | mumuy | MIT | [mumuy/pacman](https://github.com/mumuy/pacman) |
-| 弹幕射击 | 经典街机 | selenebun | MIT | [selenebun/bullethell](https://github.com/selenebun/bullethell) |
-| 2048 | 益智挑战 | gabrielecirulli | MIT | [gabrielecirulli/2048](https://github.com/gabrielecirulli/2048) |
-| 数字华容道 | 益智挑战 | Kirilllive | MIT | [Kirilllive/Fifteen_puzzle_maker](https://github.com/Kirilllive/Fifteen_puzzle_maker) |
-| 推箱子 | 益智挑战 | taniarascia | MIT | [taniarascia/sokoban](https://github.com/taniarascia/sokoban) |
-| 生命游戏 | 益智挑战 | pmav | MIT | [pmav/game-of-life](https://github.com/pmav/game-of-life) |
-| 扫雷 | 休闲反应 | muan | MIT | [muan/emoji-minesweeper](https://github.com/muan/emoji-minesweeper) |
-| 记忆翻牌 | 休闲反应 | mmenavas | MIT | [mmenavas/memory-game](https://github.com/mmenavas/memory-game) |
-| 小鸟向前 | 休闲反应 | flynngao | MIT | [flynngao/FlappyTube](https://github.com/flynngao/FlappyTube) |
-| 五子棋 | 棋类对弈 | yyjhao | MIT | [yyjhao/HTML5-Gomoku](https://github.com/yyjhao/HTML5-Gomoku) |
-| 井字棋 | 棋类对弈 | ramazancetinkaya | MIT | [ramazancetinkaya/tictactoe](https://github.com/ramazancetinkaya/tictactoe) |
-| 城市经营 | 模拟经营 | victorqribeiro | MIT | [victorqribeiro/isocity](https://github.com/victorqribeiro/isocity) |
+| 超级玛丽 | 红白机经典横版复刻 | ffx0s | MIT | [ffx0s/mario-html5](https://github.com/ffx0s/mario-html5) |
+| 坦克大战 | FC 坦克大战复刻 | wang-junjian | MIT | [wang-junjian/tank-game](https://github.com/wang-junjian/tank-game) |
+| 飞机大战 | 纵版飞行射击，带 Boss 战 | starquakee | MIT | [starquakee/aircraft-battle](https://github.com/starquakee/aircraft-battle) |
+| 合金弹头 | 横版像素射击 | Hongbozhu22 | MIT | [Hongbozhu22/pixel_alloy](https://github.com/Hongbozhu22/pixel_alloy) |
+| FC 游戏机 | 网页版红白机模拟器 | bfirsh | Apache-2.0 | [bfirsh/jsnes](https://github.com/bfirsh/jsnes) |
 
-每个游戏目录下都保留了原项目的 `LICENSE.txt`。为保证纯离线、无追踪，做了少量必要改动：
+> **FC 游戏机**是本站自研的模拟器页面（`public/games/fc/`），用 jsnes（Apache-2.0）搭建，
+> 内置三款**自由授权**的 FC 原创游戏（LJ65 · Concentration Room · AccuracyCoin），也可以载入本地 `.nes` 卡带。
+> 站内**不包含任何任天堂商业 ROM**。
 
-- `gomoku`：jQuery 改为本地内置，避免 HTTPS 页面加载 HTTP 资源被浏览器拦截
-- `minesweeper`：移除 Google Analytics 统计与 Service Worker 注册
-- `game2048`：字体只保留 woff 格式，删掉用不到的 eot/svg
-- `pacman`：重做为独立页面，移除原博客的站外跳转、统计脚本与外链样式
+### 棋牌类
+
+| 游戏 | 说明 | 作者 | 协议 | 来源 |
+| --- | --- | --- | --- | --- |
+| 中国象棋 | Canvas 实现，全 JS 计算 AI | itlwei | MIT | [itlwei/Chess](https://github.com/itlwei/Chess) |
+| 五子棋 | 经典人机五子棋 | mumuy | MIT | [mumuy/gobang](https://github.com/mumuy/gobang) |
+| 国际象棋 × 中国象棋 | 一盘棋两种走法，可切换棋种 | silversystem04-coder | MIT | [silversystem04-coder/chess-vs-xiangqi](https://github.com/silversystem04-coder/chess-vs-xiangqi) |
+| 立直麻将 | 日式麻将，和牌判定与牌河显示 | olkorhon | MIT | [olkorhon/js-mahjong](https://github.com/olkorhon/js-mahjong) |
+| 斗地主 | 单机 AI 斗地主，13 种牌型判定 | 本站自研 | MIT | 本仓库 `public/games/doudizhu/` |
+
+### 休闲益智
+
+| 游戏 | 说明 | 作者 | 协议 | 来源 |
+| --- | --- | --- | --- | --- |
+| 连连看 | 宝可梦主题连连看 | intelKANG | MIT | [intelKANG/pokemon-link](https://github.com/intelKANG/pokemon-link) |
+| 打砖块 | 砖块一关比一关难 | yangyunhe369 | MIT | [yangyunhe369/h5-game-blockBreaker](https://github.com/yangyunhe369/h5-game-blockBreaker) |
+| 扫雷 | Web Audio 实时合成音效 | Mobius0705 | MIT | [Mobius0705/minesweeper-web](https://github.com/Mobius0705/minesweeper-web) |
+| 2048 | 滑动合并相同数字 | gd4Ark | MIT | [gd4Ark/2048](https://github.com/gd4Ark/2048) |
+| 泡泡龙 | 三个同色即消 | gamelabz | MIT | [gamelabz/html5-game-bubble-shooter](https://github.com/gamelabz/html5-game-bubble-shooter) |
+
+### 模拟经营
+
+| 游戏 | 说明 | 作者 | 协议 | 来源 |
+| --- | --- | --- | --- | --- |
+| 城市经营 | 等距视角盖房子，规划一座小城 | victorqribeiro | MIT | [victorqribeiro/isocity](https://github.com/victorqribeiro/isocity) |
+
+每个游戏目录下都保留了原项目的许可证文件；`FC 游戏机` 与 `斗地主` 为本站自研，同样按 MIT 发布。
+为保证纯离线、无追踪，做了以下必要改动：
+
+- `gobang`：重做为独立页面，移除原博客模板的站外跳转脚本、passer-by.com 外链与统计
+- `mario`：删除仓库外的额外音频格式，只保留仓库内的 ogg 音效
+- `pixelalloy`：大图量化压缩（9.3MB → 4.6MB），音频重编码（6MB → 1.6MB）
+- `plane`：移除版权不明的背景音乐及其引用
+- `game2048`、`bubble`：界面文案汉化
+- `link`、`xiangqi`：补齐子目录资源，移除 Cordova 运行环境引用
+- `fc`：本站自研页面，模拟器与三个自由授权 ROM 的授权各自独立标注
+- `doudizhu`：本站自研，纯原生 JS，无外部依赖
 
 ## 部署
 

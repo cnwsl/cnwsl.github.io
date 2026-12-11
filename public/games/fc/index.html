@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>FC 游戏机 · 网页版红白机</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="fc">
+    <header class="fc-head">
+      <h1>FC 游戏机</h1>
+      <p>浏览器里的红白机模拟器（jsnes）。内置三款自由授权的 FC 原创游戏，也可以载入你自己本地的 <code>.nes</code> 卡带。</p>
+    </header>
+
+    <div class="fc-roms" id="roms"></div>
+
+    <div class="fc-stage">
+      <div class="fc-screen" id="screen" tabindex="0"></div>
+      <div class="fc-side">
+        <div class="fc-label">选择卡带</div>
+        <button class="fc-btn fc-btn-file" id="pickFile">载入本地 .nes 卡带</button>
+        <input type="file" id="file" accept=".nes" hidden />
+        <div class="fc-label fc-label-gap">按键说明</div>
+        <ul class="fc-keys">
+          <li><b>方向键</b> 移动 / 选择</li>
+          <li><b>X</b> 或 <b>A</b> = A 键</li>
+          <li><b>Z</b> 或 <b>S</b> = B 键</li>
+          <li><b>Enter</b> 开始 · <b>Shift</b> 选择</li>
+        </ul>
+        <div class="fc-note">内置卡带均为自由软件 / 开源授权，仅供学习与怀旧体验。</div>
+      </div>
+    </div>
+
+    <div class="fc-pad">
+      <div class="dpad">
+        <button class="pad-btn pad-up" data-btn="4">▲</button>
+        <button class="pad-btn pad-left" data-btn="6">◀</button>
+        <button class="pad-btn pad-right" data-btn="7">▶</button>
+        <button class="pad-btn pad-down" data-btn="5">▼</button>
+        <span class="dpad-center"></span>
+      </div>
+      <div class="ab">
+        <button class="pad-btn ab-b" data-btn="1">B</button>
+        <button class="pad-btn ab-a" data-btn="0">A</button>
+      </div>
+      <div class="fc-system">
+        <button class="pad-btn sys-btn" data-btn="3">START</button>
+        <button class="pad-btn sys-btn" data-btn="2">SELECT</button>
+      </div>
+    </div>
+
+    <p class="fc-tip" id="tip">选一个卡带开始游戏；手机可以直接用屏幕上的按键。</p>
+  </div>
+  <script src="jsnes.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
