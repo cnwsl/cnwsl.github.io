@@ -139,6 +139,67 @@ export function BookmarkView({ items, categories, categoryId, onSelectCategory, 
     )
   }
 
+  const emptyState = (
+    <div className='empty'>
+      <div className='empty-icon'><Icon name='search' size={30} /></div>
+      <div className='empty-title'>{items.length ? '没有匹配的书签' : '还没有书签'}</div>
+      <div className='empty-text'>
+        {items.length
+          ? '换个关键词或清除筛选条件试试。'
+          : '点击右上角「添加书签」，或从左侧导入浏览器书签（原有文件夹层级会完整保留）。'}
+      </div>
+    </div>
+  )
+
+  const listGroups = sections.map((section) => (
+    <section className='bm-list-group' key={section.id}>
+      {renderGroupHead(section.id, section.bookmarks.length, 'group')}
+      <div className='bm-rows'>
+        {section.bookmarks.map((bookmark) => {
+          const peers = categoryPeers(bookmark)
+          const index = peers.findIndex((b) => b.id === bookmark.id)
+          return (
+            <BookmarkRow
+              key={bookmark.id}
+              bookmark={bookmark}
+              canMoveUp={index > 0}
+              canMoveDown={index >= 0 && index < peers.length - 1}
+              onEdit={onEdit}
+              onDelete={handleDelete}
+              onToggleFavorite={(b) => toggleFavorite(b.id)}
+              onMove={(b, dir) => moveBookmark(b.id, dir)}
+            />
+          )
+        })}
+      </div>
+    </section>
+  ))
+
+  const cardGroups = sections.map((section) => (
+    <section className='bm-section' key={section.id}>
+      {renderGroupHead(section.id, section.bookmarks.length, 'section')}
+      <div className='grid'>
+        {section.bookmarks.map((bookmark) => {
+          const peers = categoryPeers(bookmark)
+          const index = peers.findIndex((b) => b.id === bookmark.id)
+          return (
+            <BookmarkCard
+              key={bookmark.id}
+              bookmark={bookmark}
+              canMoveUp={index > 0}
+              canMoveDown={index >= 0 && index < peers.length - 1}
+              onOpen={() => undefined}
+              onEdit={onEdit}
+              onDelete={handleDelete}
+              onToggleFavorite={(b) => toggleFavorite(b.id)}
+              onMove={(b, dir) => moveBookmark(b.id, dir)}
+            />
+          )
+        })}
+      </div>
+    </section>
+  ))
+
   return (
     <div>
       <div className='toolbar'>
@@ -218,83 +279,24 @@ export function BookmarkView({ items, categories, categoryId, onSelectCategory, 
         <span className='grid-meta'>{visible.length} / {items.length}</span>
       </div>
 
-      {visible.length ? (
-        mode === 'list' ? (
-          <div className='bm-layout'>
-            <aside className='bm-tree-panel'>
-              <GroupTree
-                categories={categories}
-                counts={counts}
-                selectedId={categoryId}
-                totalCount={data.bookmarks.length}
-                onSelect={(id) => onSelectCategory(id ?? '')}
-                onAddChild={handleAddChild}
-              />
-            </aside>
-            <div className='bm-list-panel'>
-              {sections.map((section) => (
-                <section className='bm-list-group' key={section.id}>
-                  {renderGroupHead(section.id, section.bookmarks.length, 'group')}
-                  <div className='bm-rows'>
-                    {section.bookmarks.map((bookmark) => {
-                      const peers = categoryPeers(bookmark)
-                      const index = peers.findIndex((b) => b.id === bookmark.id)
-                      return (
-                        <BookmarkRow
-                          key={bookmark.id}
-                          bookmark={bookmark}
-                          canMoveUp={index > 0}
-                          canMoveDown={index >= 0 && index < peers.length - 1}
-                          onEdit={onEdit}
-                          onDelete={handleDelete}
-                          onToggleFavorite={(b) => toggleFavorite(b.id)}
-                          onMove={(b, dir) => moveBookmark(b.id, dir)}
-                        />
-                      )
-                    })}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className='bm-sections'>
-            {sections.map((section) => (
-              <section className='bm-section' key={section.id}>
-                {renderGroupHead(section.id, section.bookmarks.length, 'section')}
-                <div className='grid'>
-                  {section.bookmarks.map((bookmark) => {
-                    const peers = categoryPeers(bookmark)
-                    const index = peers.findIndex((b) => b.id === bookmark.id)
-                    return (
-                      <BookmarkCard
-                        key={bookmark.id}
-                        bookmark={bookmark}
-                        canMoveUp={index > 0}
-                        canMoveDown={index >= 0 && index < peers.length - 1}
-                        onOpen={() => undefined}
-                        onEdit={onEdit}
-                        onDelete={handleDelete}
-                        onToggleFavorite={(b) => toggleFavorite(b.id)}
-                        onMove={(b, dir) => moveBookmark(b.id, dir)}
-                      />
-                    )
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        )
-      ) : (
-        <div className='empty'>
-          <div className='empty-icon'><Icon name='search' size={30} /></div>
-          <div className='empty-title'>{items.length ? '没有匹配的书签' : '还没有书签'}</div>
-          <div className='empty-text'>
-            {items.length
-              ? '换个关键词或清除筛选条件试试。'
-              : '点击右上角「添加书签」，或从左侧导入浏览器书签（原有文件夹层级会完整保留）。'}
-          </div>
+      {mode === 'list' ? (
+        <div className='bm-layout'>
+          <aside className='bm-tree-panel'>
+            <GroupTree
+              categories={categories}
+              counts={counts}
+              selectedId={categoryId}
+              totalCount={data.bookmarks.length}
+              onSelect={(id) => onSelectCategory(id ?? '')}
+              onAddChild={handleAddChild}
+            />
+          </aside>
+          <div className='bm-list-panel'>{visible.length ? listGroups : emptyState}</div>
         </div>
+      ) : visible.length ? (
+        <div className='bm-sections'>{cardGroups}</div>
+      ) : (
+        emptyState
       )}
     </div>
   )
