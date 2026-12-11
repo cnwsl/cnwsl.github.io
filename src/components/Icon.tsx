@@ -23,6 +23,7 @@ const PATHS = {
   copy: (<><rect x='9' y='9' width='11' height='11' rx='2' /><path d='M5 15V6a1 1 0 0 1 1-1h9' /></>),
   folder: (<path d='M4 6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6Z' />),
   chevronRight: (<path d='m9 5 7 7-7 7' />),
+  chevronDown: (<path d='m5 9 7 7 7-7' />),
   check: (<path d='m5 13 4 4L19 7' />),
   refresh: (<><path d='M20 12a8 8 0 1 1-2.3-5.7' /><path d='M20 4v5h-5' /></>),
   home: (<><path d='M4 11 12 4l8 7' /><path d='M6.5 9.6V20h11V9.6' /><path d='M10 20v-5h4v5' /></>),

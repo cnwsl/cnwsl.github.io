@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ALL_DIRECTORY_SITES, DIRECTORY } from '../data/directory'
-import { hostOf, tileColor } from '../store/store'
+import { hostOf } from '../store/store'
+import { Favicon } from './Favicon'
 import { Icon } from './Icon'
 
 export function DirectoryView() {
@@ -75,8 +76,8 @@ export function DirectoryView() {
               rel='noreferrer noopener'
             >
               <div className='card-head'>
-                <div className='tile' style={{ background: tileColor(site.name) }}>
-                  {site.name.slice(0, 1)}
+                <div className='tile tile-icon'>
+                  <Favicon host={hostOf(site.url)} name={site.name} size={24} fill />
                 </div>
                 <div className='card-main'>
                   <div className='card-title'>{site.name}</div>

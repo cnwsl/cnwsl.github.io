@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Favicon } from './Favicon'
 import { Icon } from './Icon'
 
-type Engine = { id: string; label: string; url: string }
+type Engine = { id: string; label: string; url: string; host: string }
 
 const ENGINES: Engine[] = [
-  { id: 'baidu', label: '百度', url: 'https://www.baidu.com/s?wd=' },
-  { id: 'bing', label: 'Bing', url: 'https://www.bing.com/search?q=' },
-  { id: 'google', label: 'Google', url: 'https://www.google.com/search?q=' },
-  { id: 'duckduckgo', label: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
-  { id: 'sogou', label: '搜狗', url: 'https://www.sogou.com/web?query=' },
+  { id: 'baidu', label: '百度', url: 'https://www.baidu.com/s?wd=', host: 'www.baidu.com' },
+  { id: 'bing', label: 'Bing', url: 'https://www.bing.com/search?q=', host: 'cn.bing.com' },
+  { id: 'google', label: 'Google', url: 'https://www.google.com/search?q=', host: 'www.google.com' },
+  { id: 'duckduckgo', label: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=', host: 'duckduckgo.com' },
+  { id: 'sogou', label: '搜狗', url: 'https://www.sogou.com/web?query=', host: 'www.sogou.com' },
 ]
 
 type Props = {
@@ -20,6 +21,26 @@ export function SearchBox({ onSiteSearch, large = true }: Props) {
   const [engine, setEngine] = useState(ENGINES[0].id)
   const [mode, setMode] = useState<'web' | 'site'>('web')
   const [query, setQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const pickerRef = useRef<HTMLDivElement>(null)
+
+  const current = ENGINES.find((e) => e.id === engine) ?? ENGINES[0]
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onDown = (event: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) setMenuOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
 
   const submit = () => {
     const value = query.trim()
@@ -31,8 +52,7 @@ export function SearchBox({ onSiteSearch, large = true }: Props) {
       onSiteSearch(value)
       return
     }
-    const target = ENGINES.find((e) => e.id === engine) ?? ENGINES[0]
-    window.open(target.url + encodeURIComponent(value), '_blank', 'noopener')
+    window.open(current.url + encodeURIComponent(value), '_blank', 'noopener')
   }
 
   return (
@@ -52,7 +72,37 @@ export function SearchBox({ onSiteSearch, large = true }: Props) {
         </button>
       </div>
       <div className='searchbox-field'>
-        <span className='searchbox-icon'><Icon name='search' size={17} /></span>
+        {mode === 'web' ? (
+          <div className='engine-picker' ref={pickerRef}>
+            <button
+              className='engine-trigger'
+              onClick={() => setMenuOpen((v) => !v)}
+              title={'搜索引擎：' + current.label}
+              aria-label={'切换搜索引擎，当前 ' + current.label}
+            >
+              <Favicon host={current.host} name={current.label} size={18} />
+              <Icon name='chevronDown' size={11} className='engine-caret' />
+            </button>
+            {menuOpen ? (
+              <div className='engine-menu'>
+                {ENGINES.map((item) => (
+                  <button
+                    key={item.id}
+                    className={'engine-item' + (item.id === engine ? ' active' : '')}
+                    onClick={() => {
+                      setEngine(item.id)
+                      setMenuOpen(false)
+                    }}
+                  >
+                    <Favicon host={item.host} name={item.label} size={16} />
+                    <span>{item.label}</span>
+                    {item.id === engine ? <Icon name='check' size={13} className='engine-check' /> : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         <input
           className='searchbox-input'
           placeholder={mode === 'web' ? '搜索整个互联网，或输入网址直接访问' : '搜索我的书签、工具、项目与便签'}
@@ -60,19 +110,7 @@ export function SearchBox({ onSiteSearch, large = true }: Props) {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') submit() }}
         />
-        {mode === 'web' ? (
-          <select
-            className='searchbox-engine'
-            value={engine}
-            onChange={(e) => setEngine(e.target.value)}
-            aria-label='搜索引擎'
-          >
-            {ENGINES.map((e) => (
-              <option key={e.id} value={e.id}>{e.label}</option>
-            ))}
-          </select>
-        ) : null}
-        <button className='searchbox-go' onClick={submit}>
+        <button className='searchbox-go' onClick={submit} aria-label='搜索'>
           <Icon name='search' size={16} />
         </button>
       </div>

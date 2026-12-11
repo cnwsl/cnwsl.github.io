@@ -1,4 +1,5 @@
-import { hostOf, tileColor } from '../store/store'
+import { hostOf } from '../store/store'
+import { Favicon } from './Favicon'
 import type { Bookmark } from '../types'
 import { Icon } from './Icon'
 
@@ -23,12 +24,11 @@ export function BookmarkCard({
   canMoveUp,
   canMoveDown,
 }: Props) {
-  const color = tileColor(hostOf(bookmark.url) || bookmark.title)
   return (
     <article className='card'>
       <div className='card-head'>
-        <div className='tile' style={{ background: color }}>
-          {(bookmark.title || '?').slice(0, 1)}
+        <div className='tile tile-icon'>
+          <Favicon host={hostOf(bookmark.url)} name={bookmark.title} size={24} fill />
         </div>
         <div className='card-main'>
           <a

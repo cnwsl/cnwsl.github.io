@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useStore } from '../store/store'
+import { hostOf, useStore } from '../store/store'
 import { fetchDailyBrief, fetchHitokoto } from '../services/hot'
 import { ALL_DIRECTORY_SITES, FEATURED_SITES } from '../data/directory'
 import type { DailyBrief, Hitokoto } from '../services/hot'
 import type { View } from '../types'
 import { HotList } from './HotList'
+import { Favicon } from './Favicon'
 import { Icon } from './Icon'
 import { SearchBox } from './SearchBox'
 
@@ -121,7 +122,9 @@ export function HomeView({ onSiteSearch, onEditProfile, onNavigate }: Props) {
                 rel='noreferrer noopener'
                 title={site.desc}
               >
-                <span className='home-tile-mark'>{site.name.slice(0, 1)}</span>
+                <span className='home-tile-mark icon-tile'>
+                  <Favicon host={hostOf(site.url)} name={site.name} size={20} fill />
+                </span>
                 <span className='home-tile-name'>{site.name}</span>
               </a>
             ))}
