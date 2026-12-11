@@ -13,6 +13,7 @@ import { ToolboxView } from './components/toolbox/ToolboxView'
 import { DirectoryView } from './components/DirectoryView'
 import { Topbar } from './components/Topbar'
 import { ALL_DIRECTORY_SITES, DIRECTORY } from './data/directory'
+import { descendantCategoryIds } from './utils/group'
 
 type BookmarkPayload = {
   title: string
@@ -68,7 +69,9 @@ export default function App() {
   const items = useMemo(() => {
     if (view.kind === 'favorites') return data.bookmarks.filter((b) => b.favorite)
     if (view.kind === 'bookmarks' && view.categoryId) {
-      return data.bookmarks.filter((b) => b.categoryId === view.categoryId)
+      // 选中父分组时，列表包含它下面所有子分组的书签
+      const ids = descendantCategoryIds(data.categories, view.categoryId)
+      return data.bookmarks.filter((b) => ids.has(b.categoryId))
     }
     return data.bookmarks
   }, [data.bookmarks, view])

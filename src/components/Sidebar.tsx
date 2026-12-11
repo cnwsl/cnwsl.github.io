@@ -1,7 +1,9 @@
-import { useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useStore } from '../store/store'
 import { UNCATEGORIZED_ID } from '../data/seed'
 import { ALL_DIRECTORY_SITES } from '../data/directory'
+import { buildCategoryTree, type CategoryNode } from '../utils/group'
 import type { View } from '../types'
 import { Icon } from './Icon'
 
@@ -23,19 +25,95 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
   const counts = new Map<string, number>()
   for (const b of data.bookmarks) counts.set(b.categoryId, (counts.get(b.categoryId) ?? 0) + 1)
   const favCount = data.bookmarks.filter((b) => b.favorite).length
+  const tree = useMemo(() => buildCategoryTree(data.categories), [data.categories])
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+
+  // 父级数量 = 自身 + 所有子分组
+  const inclusiveCounts = useMemo(() => {
+    const map = new Map<string, number>()
+    const walk = (node: CategoryNode): number => {
+      let total = counts.get(node.category.id) ?? 0
+      for (const child of node.children) total += walk(child)
+      map.set(node.category.id, total)
+      return total
+    }
+    tree.forEach(walk)
+    return map
+  }, [tree, counts])
+
+  const toggleGroup = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   const isActive = (target: View) =>
   view.kind === target.kind && (target.categoryId ?? '') === (view.categoryId ?? '')
 
   const handleAddCategory = () => {
-    const name = window.prompt('新分类名称')
+    const name = window.prompt('新分组名称')
     if (name && name.trim()) addCategory(name.trim())
   }
 
+  const handleAddChild = (parentId: string) => {
+    const name = window.prompt('新子分组名称')
+    if (name && name.trim()) addCategory(name.trim(), parentId)
+  }
+
   const handleRename = (id: string, current: string) => {
-    const name = window.prompt('重命名分类', current)
+    const name = window.prompt('重命名分组', current)
     if (name && name.trim()) renameCategory(id, name.trim())
   }
+
+  const renderGroups = (nodes: CategoryNode[]): ReactNode =>
+    nodes.map((node) => {
+      const hasChildren = node.children.length > 0
+      const isCollapsed = collapsed.has(node.category.id)
+      return (
+        <div key={node.category.id}>
+          <div className='nav-row' style={{ paddingLeft: node.depth * 13 }}>
+            <button
+              className='nav-toggle'
+              onClick={() => toggleGroup(node.category.id)}
+              disabled={!hasChildren}
+              aria-label={hasChildren ? (isCollapsed ? '展开分组' : '收起分组') : undefined}
+            >
+              {hasChildren ? <Icon name={isCollapsed ? 'chevronRight' : 'chevronDown'} size={13} /> : null}
+            </button>
+            <button
+              className={'nav-item' + (isActive({ kind: 'bookmarks', categoryId: node.category.id }) ? ' active' : '')}
+              onClick={() => onNavigate({ kind: 'bookmarks', categoryId: node.category.id })}
+            >
+              <span className='nav-icon'><span className='nav-dot' style={{ background: node.category.color }} /></span>
+              <span className='nav-text'>{node.category.name}</span>
+              <span className='nav-count'>{inclusiveCounts.get(node.category.id) ?? 0}</span>
+            </button>
+            {node.category.id !== UNCATEGORIZED_ID ? (
+              <div className='nav-edit'>
+                <button className='act' title='新建子分组' onClick={() => handleAddChild(node.category.id)}>
+                  <Icon name='plus' size={14} />
+                </button>
+                <button className='act' title='重命名分组' onClick={() => handleRename(node.category.id, node.category.name)}>
+                  <Icon name='edit' size={14} />
+                </button>
+                <button
+                  className='act danger'
+                  title='删除分组（书签将移入未分类）'
+                  onClick={() => {
+                    if (window.confirm('删除分组「' + node.category.name + '」？其中的书签会移到未分类，子分组会上移一层。')) deleteCategory(node.category.id)
+                  }}
+                >
+                  <Icon name='trash' size={14} />
+                </button>
+              </div>
+            ) : null}
+          </div>
+          {hasChildren && !isCollapsed ? renderGroups(node.children) : null}
+        </div>
+      )
+    })
 
   return (
     <aside className={'sidebar' + (open ? ' open' : '')}>
@@ -85,43 +163,12 @@ export function Sidebar({ view, open, onNavigate, onExport, onImportJson, onImpo
 
       <nav className='nav-group'>
         <div className='nav-label'>
-          <span>分类</span>
-          <button className='nav-label-btn' onClick={handleAddCategory} title='新建分类'>
+          <span>分组</span>
+          <button className='nav-label-btn' onClick={handleAddCategory} title='新建顶级分组'>
             <Icon name='plus' size={14} />
           </button>
         </div>
-        {data.categories.map((c) => (
-          <div key={c.id} className='nav-row'>
-            <button
-              className={'nav-item' + (isActive({ kind: 'bookmarks', categoryId: c.id }) ? ' active' : '')}
-              onClick={() => onNavigate({ kind: 'bookmarks', categoryId: c.id })}
-            >
-              <span className='nav-icon'><span className='nav-dot' style={{ background: c.color }} /></span>
-              <span className='nav-text'>{c.name}</span>
-              <span className='nav-count'>{counts.get(c.id) ?? 0}</span>
-            </button>
-            {c.id !== UNCATEGORIZED_ID ? (
-              <div className='nav-edit'>
-                <button
-                  className='act'
-                  title='重命名分类'
-                  onClick={() => handleRename(c.id, c.name)}
-                >
-                  <Icon name='edit' size={14} />
-                </button>
-                <button
-                  className='act danger'
-                  title='删除分类（书签将移入未分类）'
-                  onClick={() => {
-                    if (window.confirm('删除分类「' + c.name + '」？其中的书签会移到未分类。')) deleteCategory(c.id)
-                  }}
-                >
-                  <Icon name='trash' size={14} />
-                </button>
-              </div>
-            ) : null}
-          </div>
-        ))}
+        {renderGroups(tree)}
       </nav>
 
       <nav className='nav-group'>

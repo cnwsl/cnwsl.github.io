@@ -17,6 +17,8 @@ export type Category = {
   id: string
   name: string
   color: string
+  /** 父分组；null 表示顶级分组 */
+  parentId: string | null
 }
 
 export type Bookmark = {

@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Bookmark, Category } from '../types'
+import { buildCategoryTree, flattenCategoryTree } from '../utils/group'
 import { Modal } from './Modal'
 
 type Props = {
@@ -32,6 +33,7 @@ export function BookmarkEditor({ bookmark, categories, defaultCategoryId, onClos
   const [tags, setTags] = useState((bookmark?.tags ?? []).join(' '))
   const [favorite, setFavorite] = useState(bookmark?.favorite ?? false)
   const [error, setError] = useState('')
+  const flatCategories = useMemo(() => flattenCategoryTree(buildCategoryTree(categories)), [categories])
 
   const handleSubmit = () => {
     if (!title.trim()) {
@@ -90,17 +92,18 @@ export function BookmarkEditor({ bookmark, categories, defaultCategoryId, onClos
       </div>
       <div className='field-row'>
         <div className='field'>
-          <label className='field-label' htmlFor='bm-cat'>分类</label>
+          <label className='field-label' htmlFor='bm-cat'>分组</label>
           <select
             id='bm-cat'
             className='select'
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
           >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+            {flatCategories.map(({ node, label }) => (
+              <option key={node.category.id} value={node.category.id}>{label}</option>
             ))}
           </select>
+          <span className='field-hint'>分组支持嵌套，会显示完整路径。</span>
         </div>
         <div className='field'>
           <label className='field-label' htmlFor='bm-tags'>标签</label>

@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createSeedData, UNCATEGORIZED_ID } from '../data/seed'
-import type { AppData, Bookmark, Note, Profile, ProfileLink, Project, ThemeMode } from '../types'
+import { ensureCategoryPath } from '../utils/group'
+import type { AppData, Bookmark, Category, Note, Profile, ProfileLink, Project, ThemeMode } from '../types'
 
 const STORAGE_KEY = 'webside:v1'
 
@@ -37,10 +38,31 @@ export function tileColor(seed: string): string {
 
 export function normalizeData(input: AppData): AppData {
   const seed = createSeedData()
-  const categories = (input.categories ?? []).map((c) => ({ ...c }))
-  if (!categories.length) categories.push(...seed.categories)
+  const raw = (input.categories ?? []).map((c) => ({ ...c, parentId: c.parentId ?? null }))
+  const categories: Category[] = raw.length ? raw : seed.categories.map((c) => ({ ...c }))
+  const ids = new Set(categories.map((c) => c.id))
+  for (const c of categories) {
+    if (c.id === UNCATEGORIZED_ID) {
+      c.parentId = null
+      continue
+    }
+    if (c.parentId && !ids.has(c.parentId)) c.parentId = null
+  }
+  // 父级成环时断开，保证树结构安全
+  for (const c of categories) {
+    const seen = new Set<string>([c.id])
+    let parentId = c.parentId
+    while (parentId) {
+      if (seen.has(parentId)) {
+        c.parentId = null
+        break
+      }
+      seen.add(parentId)
+      parentId = categories.find((x) => x.id === parentId)?.parentId ?? null
+    }
+  }
   if (!categories.some((c) => c.id === UNCATEGORIZED_ID)) {
-    categories.push({ id: UNCATEGORIZED_ID, name: '未分类', color: '#94a3b8' })
+    categories.push({ id: UNCATEGORIZED_ID, name: '未分类', color: '#94a3b8', parentId: null })
   }
   const bookmarks = (input.bookmarks ?? []).map((b) => ({
     ...b,
@@ -60,7 +82,7 @@ export function normalizeData(input: AppData): AppData {
     list.forEach((b, index) => orders.set(b.id, index))
   }
   return {
-    version: 2,
+    version: 3,
     siteName: input.siteName ?? 'Webside',
     theme: input.theme ?? 'auto',
     profile: normalizeProfile(input.profile),
@@ -120,7 +142,7 @@ export type StoreValue = {
   data: AppData
   setSiteName: (name: string) => void
   setTheme: (theme: ThemeMode) => void
-  addCategory: (name: string) => string
+  addCategory: (name: string, parentId?: string | null) => string
   renameCategory: (id: string, name: string) => void
   deleteCategory: (id: string) => void
   addBookmark: (input: BookmarkInput) => void
@@ -163,9 +185,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       data,
       setSiteName: (name) => update((prev) => ({ ...prev, siteName: name })),
       setTheme: (theme) => update((prev) => ({ ...prev, theme })),
-      addCategory: (name) => {
+      addCategory: (name, parentId) => {
         const id = uid('cat')
-        update((prev) => ({ ...prev, categories: [...prev.categories, { id, name, color: tileColor(name) }] }))
+        update((prev) => ({
+          ...prev,
+          categories: [
+            ...prev.categories,
+            { id, name, color: tileColor(name), parentId: parentId ?? null },
+          ],
+        }))
         return id
       },
       renameCategory: (id, name) =>
@@ -176,9 +204,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteCategory: (id) =>
         update((prev) => {
           if (id === UNCATEGORIZED_ID) return prev
+          const parentId = prev.categories.find((c) => c.id === id)?.parentId ?? null
           return {
             ...prev,
-            categories: prev.categories.filter((c) => c.id !== id),
+            categories: prev.categories
+              .filter((c) => c.id !== id)
+              .map((c) => (c.parentId === id ? { ...c, parentId } : c)),
             bookmarks: prev.bookmarks.map((b) =>
               b.categoryId === id ? { ...b, categoryId: UNCATEGORIZED_ID } : b),
           }
@@ -277,17 +308,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const parsed = parseBrowserBookmarks(html)
         if (!parsed.length) return 0
         setData((prev) => {
-          const categories = [...prev.categories]
-          const categoryMap = new Map(categories.map((c) => [c.name, c.id]))
+          const categories: Category[] = prev.categories.map((c) => ({ ...c }))
+          // 按完整路径补齐分组，保留浏览器原有的文件夹层级
+          const ensurePath = (path: string[]): string =>
+            ensureCategoryPath(categories, path, () => uid('cat'), (key) => tileColor(key)) || UNCATEGORIZED_ID
           const bookmarks: Bookmark[] = []
           let base = Math.min(...prev.bookmarks.map((b) => b.order), 0)
           for (const item of parsed) {
-            let categoryId = categoryMap.get(item.folder)
-            if (!categoryId) {
-              categoryId = uid('cat')
-              categoryMap.set(item.folder, categoryId)
-              categories.push({ id: categoryId, name: item.folder, color: tileColor(item.folder) })
-            }
+            const categoryId = item.path.length ? ensurePath(item.path) : UNCATEGORIZED_ID
             base -= 1
             bookmarks.push({
               id: uid('bm'),
@@ -350,35 +378,44 @@ export function useStore(): StoreValue {
   return ctx
 }
 
-export type ParsedBookmark = { folder: string; title: string; url: string }
+export type ParsedBookmark = { path: string[]; title: string; url: string }
 
+/** 解析浏览器导出的 bookmarks.html，保留完整的文件夹层级路径 */
 export function parseBrowserBookmarks(html: string): ParsedBookmark[] {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const out: ParsedBookmark[] = []
-  const walk = (dl: Element, folder: string | null) => {
-    let current = folder
+  const walk = (dl: Element, path: string[]) => {
+    let current = path
+    let pending: string[] | null = null
     for (const child of Array.from(dl.children)) {
       const tag = child.tagName.toUpperCase()
       if (tag === 'DT') {
         const h3 = Array.from(child.children).find((c) => c.tagName.toUpperCase() === 'H3')
         const a = Array.from(child.children).find((c) => c.tagName.toUpperCase() === 'A')
         if (h3) {
-          current = (h3.textContent ?? '').trim() || '书签栏'
+          const name = (h3.textContent ?? '').trim() || '书签栏'
+          const next = [...current, name]
           const nested = Array.from(child.children).find((c) => c.tagName.toUpperCase() === 'DL')
-          if (nested) walk(nested, current)
+          if (nested) {
+            walk(nested, next)
+            pending = null
+          } else {
+            pending = next
+          }
         } else if (a) {
           const href = a.getAttribute('href') ?? ''
           if (href && !href.startsWith('javascript:')) {
             const title = (a.textContent ?? '').trim() || href
-            out.push({ folder: current ?? '导入的书签', title, url: href })
+            out.push({ path: current, title, url: href })
           }
         }
       } else if (tag === 'DL') {
-        walk(child, current)
+        walk(child, pending ?? current)
+        pending = null
       }
     }
   }
   const root = doc.querySelector('dl')
-  if (root) walk(root, null)
+  if (root) walk(root, [])
   return out
 }
